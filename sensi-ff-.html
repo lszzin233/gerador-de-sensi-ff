@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gerador Profissional Free Fire</title>
+
+<style>
+body{background:#0e1117;color:#fff;font-family:Arial;margin:0}
+.container{max-width:1200px;margin:auto;padding:20px}
+.card{background:#161b22;padding:20px;border-radius:14px;margin-bottom:20px}
+h1,h2{color:#00e0ff}
+label{display:block;margin-top:10px}
+select,input{width:100%;padding:8px;border-radius:6px;border:none;margin-top:4px}
+button{margin-top:15px;padding:12px;width:100%;border:none;border-radius:10px;background:#00e0ff;color:#000;font-size:16px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.result{background:#0b1320;padding:20px;border-radius:12px}
+.alert{color:#ff4d4d}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Gerador Avançado de Configuração – Free Fire</h1>
+
+<div class="grid">
+
+<!-- DISPOSITIVO -->
+<div class="card">
+<h2>Dispositivo</h2>
+
+<label>Sistema</label>
+<select id="sistema" onchange="trocarSistema()">
+<option>Android</option>
+<option>iPhone</option>
+</select>
+
+<div id="androidBox">
+<label>Marca</label>
+<select id="marca">
+<option>Samsung</option>
+<option>Xiaomi</option>
+<option>Motorola</option>
+<option>Realme</option>
+<option>Asus</option>
+<option>Outro</option>
+</select>
+
+<label>DPI (máx 1440)</label>
+<input type="number" id="dpi" value="411">
+
+<label>Hz</label>
+<select id="hz">
+<option value="60">60</option>
+<option value="90">90</option>
+<option value="120">120</option>
+<option value="144">144</option>
+</select>
+
+<div id="alertaDpi" class="alert"></div>
+</div>
+
+<div id="iphoneBox" class="hidden">
+<p><b>Configurações recomendadas (iPhone):</b></p>
+<ul>
+<li>AssistiveTouch: ON</li>
+<li>Reduzir movimento: ON</li>
+<li>Reduzir transparência: ON</li>
+<li>Haptic Touch: Rápido</li>
+<li>Zoom: OFF</li>
+</ul>
+</div>
+</div>
+
+<!-- JOGO -->
+<div class="card">
+<h2>Jogo</h2>
+
+<label>Gráficos</label>
+<select id="graficos">
+<option>Suave</option>
+<option>Padrão</option>
+<option>Ultra</option>
+<option>Max</option>
+</select>
+
+<label>Estilo de jogo</label>
+<select id="estilo">
+<option>Instaplayer</option>
+<option>Freestyle</option>
+<option>Apostado</option>
+<option>X1</option>
+<option>Mapa aberto</option>
+</select>
+
+<label>Arma</label>
+<select id="arma">
+<option>AR / SMG</option>
+<option>Sniper</option>
+<option>Shotgun</option>
+<option>Desert / Carapina / AC80</option>
+<option>M1014 / M1887 / SPAS12</option>
+</select>
+
+<label>Puxada</label>
+<select id="puxada">
+<option value="forte">Forte</option>
+<option value="media">Média</option>
+<option value="fraca">Fraca</option>
+</select>
+
+<button onclick="gerar()">Gerar configuração</button>
+</div>
+
+</div>
+
+<div class="card result hidden" id="resultado"></div>
+
+</div>
+
+<script>
+function trocarSistema(){
+androidBox.classList.toggle("hidden", sistema.value==="iPhone");
+iphoneBox.classList.toggle("hidden", sistema.value==="Android");
+}
+
+function gerar(){
+let sys=sistema.value;
+let graf=graficos.value;
+let estiloVal=estilo.value;
+let armaVal=arma.value;
+let puxadaVal=puxada.value;
+
+let grafBoost={Suave:1.05,Padrão:1,Ultra:0.95,Max:0.9}[graf];
+let estiloBoost={Instaplayer:1.1,Freestyle:1.06,Apostado:1,X1:0.96,"Mapa aberto":0.94}[estiloVal];
+let armaBoost={
+"AR / SMG":1,
+Sniper:0.9,
+Shotgun:1.08,
+"Desert / Carapina / AC80":1.12,
+"M1014 / M1887 / SPAS12":1.1
+}[armaVal];
+
+/* MULTIPLICADORES DE PUXADA */
+let puxRed={forte:0.95,media:1.0,fraca:1.10}[puxadaVal];
+let pux2x={forte:0.90,media:1.0,fraca:1.08}[puxadaVal];
+let pux4x={forte:0.88,media:1.0,fraca:1.06}[puxadaVal];
+
+let geral,ponteiro,cliqueAuto,botao;
+
+if(sys==="Android"){
+let dpiVal=parseInt(dpi.value)||411;
+if(dpiVal>1440){
+alertaDpi.innerText="DPI maior que 1440 não é permitida.";
+resultado.classList.add("hidden");
+return;
+}
+alertaDpi.innerText="";
+
+let dpiNorm=(dpiVal-320)/(960-320);
+dpiNorm=Math.min(Math.max(dpiNorm,0),1);
+let dpiFactor=1.35-(dpiNorm*0.55);
+
+let hzVal=parseInt(hz.value);
+geral=130*dpiFactor*grafBoost*estiloBoost*armaBoost+(hzVal/144)*15;
+
+/* VELOCIDADE DO PONTEIRO */
+ponteiro=Math.round(Math.min(Math.max(12-(dpiNorm*5),0),15));
+
+/* CLIQUE AUTOMÁTICO (INTEIRO) */
+cliqueAuto=10-Math.round(dpiNorm*6);
+if(estiloVal==="Instaplayer"||estiloVal==="Freestyle") cliqueAuto++;
+if(armaVal.includes("Shotgun")) cliqueAuto++;
+cliqueAuto=Math.min(Math.max(cliqueAuto,1),10);
+
+/* BOTÃO */
+botao=Math.round(Math.min(Math.max(55-(geral-80)/120*15,30),60));
+
+}else{
+geral=155*grafBoost*estiloBoost*armaBoost;
+ponteiro="Sistema iOS";
+cliqueAuto="Sistema iOS";
+botao="Sistema iOS";
+}
+
+geral=Math.min(Math.max(Math.round(geral),80),200);
+
+let red=Math.min(Math.round(geral*1.08*puxRed),200);
+let dois=Math.min(Math.round(geral*0.88*pux2x),200);
+let quatro=Math.min(Math.round(geral*0.72*pux4x),200);
+
+resultado.classList.remove("hidden");
+resultado.innerHTML=`
+<h2>Configuração Final</h2>
+<p><b>Geral:</b> ${geral}</p>
+<p><b>Red Dot:</b> ${red}</p>
+<p><b>2x:</b> ${dois}</p>
+<p><b>4x:</b> ${quatro}</p>
+<p><b>Velocidade do ponteiro:</b> ${ponteiro}</p>
+<p><b>Clique automático:</b> ${cliqueAuto}</p>
+<p><b>Tamanho do botão:</b> ${botao}</p>
+`;
+}
+</script>
+
+</body>
+</html>
